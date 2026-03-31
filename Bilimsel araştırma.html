@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bilimsel Araştırma Yöntemleri - Soru Uygulaması</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* opsiyonel, metin seçimini engellemez ama buton hissiyatı */
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #f5f7fc 0%, #e9eef4 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            border-radius: 42px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            overflow: hidden;
+            padding: 20px 25px 30px 25px;
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 1.7rem;
+            margin: 0 0 8px 0;
+            color: #1e2a3e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .badge-stats {
+            background: #1e2a3e;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .sub {
+            color: #4a627a;
+            border-left: 4px solid #2c7da0;
+            padding-left: 14px;
+            margin: 5px 0 20px 0;
+            font-weight: 400;
+        }
+        .question-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 20px 18px;
+            margin: 10px 0 20px 0;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            border: 1px solid #e2edf2;
+        }
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #0b2b3b;
+            margin-bottom: 24px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background: #f8fafd;
+            border: 1.5px solid #cfdfe8;
+            border-radius: 60px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1f3b4c;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option:hover:not(.disabled-opt) {
+            background: #eef3fc;
+            border-color: #7f9fbb;
+            transform: scale(0.99);
+        }
+        .prefix {
+            font-weight: 800;
+            background: #dce5ec;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            color: #1e4663;
+        }
+        .option.correct-highlight {
+            background: #b8e4c7;
+            border-color: #2b7a4b;
+            color: #145c33;
+        }
+        .option.wrong-highlight {
+            background: #f9cfd2;
+            border-color: #c23b3b;
+            color: #8b2c2c;
+            text-decoration: line-through;
+        }
+        .disabled-opt {
+            cursor: default;
+            pointer-events: none;
+            opacity: 0.9;
+        }
+        .feedback-msg {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 20px 0 20px;
+        }
+        button {
+            background: #2c3e50;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        button:hover {
+            background: #1f2f3f;
+            transform: scale(0.97);
+        }
+        .question-jumper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0 5px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 8px 5px;
+            background: #f1f5f9;
+            border-radius: 48px;
+            justify-content: center;
+        }
+        .q-num {
+            background: white;
+            border: 1px solid #bdc9d5;
+            color: #1e4663;
+            font-weight: 600;
+            width: 44px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            font-size: 0.9rem;
+        }
+        .q-num.current {
+            background: #2c7da0;
+            border-color: #2c7da0;
+            color: white;
+            box-shadow: 0 4px 8px rgba(44,125,160,0.3);
+        }
+        .q-num.answered-correct {
+            background: #2b7a4b;
+            border-color: #1f6a3e;
+            color: white;
+        }
+        .q-num.answered-wrong {
+            background: #b13e3e;
+            border-color: #9a3232;
+            color: white;
+        }
+        .q-num:hover:not(.current) {
+            background: #d4e2f0;
+            transform: scale(0.96);
+        }
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #eef2f7;
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-top: 18px;
+            font-weight: 600;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8ea0b0;
+            margin-top: 20px;
+        }
+        @media (max-width: 550px) {
+            .app-container {
+                padding: 15px;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .option {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <h1>
+        📘 Bilimsel Araştırma Yöntemleri
+        <span class="badge-stats" id="correctWrongBadge">0/0</span>
+    </h1>
+    <div class="sub">50 soru • Her şıkka tıkla — doğru ✅ yeşil, yanlış ❌ kırmızı + doğru gösterilir</div>
+
+    <!-- Soru kartı -->
+    <div class="question-card">
+        <div class="question-text" id="questionText">Yükleniyor...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback-msg" id="feedbackMsg"></div>
+    </div>
+
+    <!-- Navigasyon butonları -->
+    <div class="nav-buttons">
+        <button id="prevBtn">◀ Önceki</button>
+        <button id="nextBtn">Sonraki ▶</button>
+    </div>
+
+    <!-- Soru numaraları atlama -->
+    <div class="question-jumper" id="jumperContainer"></div>
+
+    <!-- İstatistik -->
+    <div class="stats-panel">
+        <span>📊 Doğru: <strong id="correctCount">0</strong></span>
+        <span>❌ Yanlış: <strong id="wrongCount">0</strong></span>
+        <span>🎯 Başarı: <strong id="successPercent">0</strong>%</span>
+        <span>📌 Cevaplanan: <strong id="answeredCount">0</strong>/50</span>
+    </div>
+    <footer>✔ Yeşil: doğru cevap | ✘ Kırmızı: yanlış seçiminiz — doğru cevap yeşil vurgulanır</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // SORU HAVUZU (50 soru)  tamamen doc'dan alındı
+    // --------------------------------------------------------------
+    const QUESTIONS = [
+        { text: "Aşağıdakilerden hangisi bilimsel bilginin temel özelliklerinden biri değildir?", options: ["Sistematik olması", "Test edilebilir olması", "Yanlışlanabilir olması", "İnanca dayanması", "Birikimsel olması"], correct: "D" },
+        { text: "\"Gece devriye sayısı artarsa suç azalır.\" ifadesi ne tür bir bilgi örneğidir?", options: ["Bilimsel bilgi", "Felsefi bilgi", "Gündelik bilgi", "Metafizik bilgi", "Empirik bilgi"], correct: "C" },
+        { text: "Bilimsel bilgi üretiminin ilk aşaması aşağıdakilerden hangisidir?", options: ["Analiz", "Hipotez kurma", "Problem tanımlama", "Veri toplama", "Yorumlama"], correct: "C" },
+        { text: "Bilimsel araştırmada nesnellik kavramı aşağıdakilerden hangisini ifade eder?", options: ["Araştırmacının sezgilerine dayanması", "Verilerin yorumlanmaması", "Yorumların güçlü olması", "Araştırmacının deneyimine dayanması", "Araştırmacının kişisel görüşlerinden bağımsız olması"], correct: "E" },
+        { text: "Aşağıdakilerden hangisi yanlışlanabilir bir bilimsel iddiadır?", options: ["Evren görünmez güçler tarafından yönetilir", "Polisler genellikle iyi niyetlidir", "Devriye sayısı arttığında hırsızlık oranı azalır", "Adalet kutsal bir değerdir", "İnsan doğası değişmezdir"], correct: "C" },
+        { text: "Bilimsel bilginin önceki çalışmalar üzerine inşa edilmesine ne ad verilir?", options: ["Nesnellik", "Birikimsellik", "Determinizm", "Empirizm", "Analoji"], correct: "B" },
+        { text: "Aşağıdakilerden hangisi bilimsel yöntem aşamalarından biri değildir?", options: ["Gözlem", "Problem tanımlama", "Veri toplama", "İnanç geliştirme", "Analiz"], correct: "D" },
+        { text: "\"Türkiye'de işsizlik oranı %9'dur.\" ifadesi aşağıdaki kavramlardan hangisine örnektir?", options: ["Olgu", "Olay", "Kavram", "Yorum", "Normatif ifade"], correct: "A" },
+        { text: "Belirli bir zaman ve mekânda gerçekleşen tekil durumlara ne ad verilir?", options: ["Olgu", "Kavram", "Olay", "Analiz", "Paradigma"], correct: "C" },
+        { text: "Aşağıdaki cümlelerden hangisinde hem \"olay\" hem de \"olgu\" kavramı birlikte yer almaktadır?", options: ["\"15 Mart 2025'te X mahallesinde meydana gelen silahlı soygun, son yıllarda bölgede artan suçların bir örneği olarak değerlendirilebilir.\"", "\"2024 yılında Türkiye'de suç oranı %8 artmıştır.\"", "\"X mahallesinde dün gece bir hırsızlık meydana gelmiştir.\"", "\"Polis devriyelerinin artırılması suçla mücadelede önemlidir.\"", "\"Suç oranlarının artması toplumda güvenlik kaygısını yükseltmektedir.\""], correct: "A" },
+        { text: "\"Polis güç kullanırken orantılı davranmalıdır.\" ifadesi aşağıdakilerden hangisine örnektir?", options: ["Empirik ifade", "Betimleyici ifade", "Normatif ifade", "Analitik ifade", "Deneysel ifade"], correct: "C" },
+        { text: "Bilimsel araştırmada analiz neyi ifade eder?", options: ["Veri toplama", "Veri üretme", "Veriyi anlamlandırma", "Hipotez kurma", "Literatür tarama"], correct: "C" },
+        { text: "İki farklı durum arasındaki benzerlikten yararlanarak açıklama yapma yöntemine ne ad verilir?", options: ["Analiz", "Analoji", "Determinizm", "Empirizm", "Metafizik"], correct: "B" },
+        { text: "\"Bilginin kaynağı nedir?\" sorusu hangi felsefi alanla ilgilidir?", options: ["Ontoloji", "Epistemoloji", "Metafizik", "Aksiyoloji", "Teleoloji"], correct: "B" },
+        { text: "\"Gerçeklik, insan zihninden bağımsız mıdır?\" sorusu hangi alanın konusudur?", options: ["Epistemoloji", "Ontoloji", "Metafizik", "Analiz", "Paradigma"], correct: "B" },
+        { text: "Aşağıdaki sorulardan hangisi ontolojik bir soru değildir?", options: ["Suç, bireylerin algısından bağımsız olarak var olan nesnel bir toplumsal gerçeklik midir?", "Toplumda \"güvenlik tehdidi\" olarak tanımlanan olgular, bağımsız bir gerçekliğe mi sahiptir?", "Suç oranı, insan yorumundan bağımsız olarak var olan bir toplumsal gerçeklik midir?", "Toplumsal düzeni tehdit eden güvenlik sorunları gerçek dünyada bağımsız olarak var mıdır?", "Bir toplumda suç oranının arttığını hangi veriler ve yöntemlerle ölçebiliriz?"], correct: "E" },
+        { text: "Gözleme ve deneyime dayanan bilgiye ne ad verilir?", options: ["Normatif bilgi", "Metafizik bilgi", "Empirik bilgi", "Teolojik bilgi", "Analitik bilgi"], correct: "C" },
+        { text: "Pozitivizm aşağıdakilerden hangisini savunur?", options: ["Bilgi yalnızca deney ve gözleme dayanmalıdır", "Bilgi yalnızca dini kaynaklardan elde edilir", "Bilgi yalnızca felsefi düşüncedir", "Bilgi sezgiyle elde edilir", "Bilgi yalnızca metafizik alanda mümkündür"], correct: "A" },
+        { text: "Pozitivizmin kurucusu olarak kabul edilen düşünür kimdir?", options: ["Karl Marx", "Auguste Comte", "Max Weber", "Thomas Kuhn", "Descartes"], correct: "B" },
+        { text: "Paradigma kavramı aşağıdakilerden hangisini ifade eder?", options: ["Bilimsel yöntem", "Veri toplama aracı", "Gerçekliği yorumlama çerçevesi", "Araştırma sorusu", "İstatistiksel yöntem"], correct: "C" },
+        { text: "Antik çağda bilim hangi disiplinin bir parçası olarak görülüyordu?", options: ["Fizik", "Matematik", "Felsefe", "Sosyoloji", "Kimya"], correct: "C" },
+        { text: "Bilimsel düşüncenin ortaya çıkmasında aşağıdakilerden hangisi etkili olmuştur?", options: ["Mitolojik açıklamaların zayıflaması", "Dini otoritenin güçlenmesi", "Teolojinin yaygınlaşması", "Skolastik düşünce", "Geleneksel inançlar"], correct: "A" },
+        { text: "Aşağıdakilerden hangisi bilimsel devrim döneminin özelliklerinden biridir?", options: ["Deneysel yöntem", "Teolojik açıklamalar", "Mitolojik açıklamalar", "Metafizik düşünce", "Dogmatik bilgi"], correct: "A" },
+        { text: "Araştırma sorusu aşağıdakilerden hangisini belirler?", options: ["Araştırmanın konusunu", "Araştırmanın yöntemini", "İncelenecek ilişkiyi", "Araştırmanın sınırlarını", "Hepsi"], correct: "E" },
+        { text: "Literatür taramasında aşağıdakilerden hangisi akademik veri tabanı değildir?", options: ["Scopus", "Web of Science", "Google Scholar", "Wikipedia", "JSTOR"], correct: "D" },
+        { text: "Araştırma türlerinden hangisi bir olgunun mevcut durumunu betimlemeyi amaçlar?", options: ["Nedensel araştırma", "Tanımlayıcı araştırma", "Deneysel araştırma", "Nitel araştırma", "Karşılaştırmalı araştırma"], correct: "B" },
+        { text: "İki değişken arasındaki ilişkiyi inceleyen araştırma türü hangisidir?", options: ["Tanımlayıcı", "İlişkisel", "Nitel", "Tarihsel", "Normatif"], correct: "B" },
+        { text: "Bir değişkenin diğerini etkileyip etkilemediğini inceleyen araştırma türü hangisidir?", options: ["Tanımlayıcı", "Nedensel", "Nitel", "Betimleyici", "Analitik"], correct: "B" },
+        { text: "İki veya daha fazla grup arasındaki farkları inceleyen araştırma türü hangisidir?", options: ["Karşılaştırmalı", "Deneysel", "Tanımlayıcı", "Nedensel", "Analitik"], correct: "A" },
+        { text: "Araştırma sorusunun ölçülebilir hale getirilmesine ne ad verilir?", options: ["Paradigma", "Analiz", "Operasyonelleştirme", "Determinizm", "Metafizik"], correct: "C" },
+        { text: "Medya içeriklerinin sayısal dağılımını inceleyen yöntem hangisidir?", options: ["Deney", "İçerik analizi", "Alan araştırması", "Etnografi", "Fenomenoloji"], correct: "B" },
+        { text: "Araştırma sorusunun çok geniş olması aşağıdaki sorunlardan hangisine yol açar?", options: ["Ölçüm kolaylığı", "Veri fazlalığı", "Araştırmanın uygulanamaz hale gelmesi", "Teorik güç", "Analiz kolaylığı"], correct: "C" },
+        { text: "Bilimsel araştırmanın temel amacı nedir?", options: ["İnanç üretmek", "Görüş bildirmek", "Sistematik bilgi üretmek", "Değer yargısı üretmek", "Felsefi tartışma yapmak"], correct: "C" },
+        { text: "Bir araştırmada sonuçların genellenmek istendiği tüm bireylerin oluşturduğu gruba ne ad verilir?", options: ["Örneklem", "Evren", "Tabaka", "Küme", "Parametre"], correct: "B" },
+        { text: "Evreni temsil etmek amacıyla seçilen alt gruba ne denir?", options: ["Örneklem", "Varyans", "Ölçüm", "Evren", "Hipotez"], correct: "A" },
+        { text: "Araştırmacıların örnekleme başvurmasının temel nedenlerinden biri aşağıdakilerden hangisidir?", options: ["Araştırmayı daha karmaşık hale getirmek", "Evreni küçültmek", "Zaman ve maliyet tasarrufu sağlamak", "Veri toplamayı engellemek", "Sonuçları değiştirmek"], correct: "C" },
+        { text: "Aşağıdakilerden hangisi iyi bir örneklemin özelliklerinden biri değildir?", options: ["Temsiliyet", "Yanlılık içermemesi", "Şeffaf seçim süreci", "Rastgele hata üretmesi", "Yeterli büyüklük"], correct: "D" },
+        { text: "Araştırmacının kolay ulaşabildiği kişilerle veri toplaması hangi örnekleme hatasına yol açar?", options: ["Ölçme hatası", "Ulaşılabilirlik yanlılığı", "Gözlem hatası", "Parametre hatası", "Hipotez hatası"], correct: "B" },
+        { text: "Evren içindeki bireylerin tamamen rastgele seçildiği örnekleme türü hangisidir?", options: ["Kartopu örnekleme", "Amaçlı örnekleme", "Basit rastgele örnekleme", "Kolayda örnekleme", "Küme örnekleme"], correct: "C" },
+        { text: "Öğrenci listesinden her 20. öğrencinin seçilmesi aşağıdaki hangi örnekleme türüne örnektir?", options: ["Sistematik örnekleme", "Tabakalı örnekleme", "Küme örnekleme", "Amaçlı örnekleme", "Kartopu örnekleme"], correct: "A" },
+        { text: "Kadınlar, erkekler, gençler ve yaşlılar gibi gruplara ayrılarak her gruptan örnek seçilmesi hangi örnekleme türüdür?", options: ["Basit rastgele", "Tabakalı", "Küme", "Kartopu", "Kolayda"], correct: "B" },
+        { text: "Bir katılımcının başka katılımcıları önermesiyle büyüyen örnekleme türü hangisidir?", options: ["Sistematik örnekleme", "Tabakalı örnekleme", "Kartopu örnekleme", "Küme örnekleme", "Basit rastgele örnekleme"], correct: "C" },
+        { text: "Araştırma sonuçlarının gerçeğe yakın olma olasılığını ifade eden kavram hangisidir?", options: ["Güven düzeyi", "Parametre", "Ortalama", "Frekans", "Ölçek"], correct: "A" },
+        { text: "Araştırma sonucunun gerçek değerden ne kadar sapabileceğini gösteren kavram hangisidir?", options: ["Ortalama", "Hata payı", "Frekans", "Varyans", "Parametre"], correct: "B" },
+        { text: "Bir özelliğin belirli kurallara göre sayılarla ifade edilmesine ne ad verilir?", options: ["Örnekleme", "Ölçme", "Analiz", "Hipotez", "Deney"], correct: "B" },
+        { text: "Bir ölçme aracının ölçmek istediği özelliği gerçekten ölçebilmesi aşağıdaki hangi kavramla ifade edilir?", options: ["Güvenilirlik", "Geçerlilik", "Nesnellik", "Ölçek", "Parametre"], correct: "B" },
+        { text: "Bir ölçümün tekrarlandığında benzer sonuçlar vermesi hangi kavramı ifade eder?", options: ["Geçerlilik", "Güvenilirlik", "Nesnellik", "Varyans", "Parametre"], correct: "B" },
+        { text: "Bir şehirde yıllık suç sayısının sayılması aşağıdaki hangi ölçme türüne örnektir?", options: ["Dolaylı ölçme", "Türetilmiş ölçme", "Doğrudan ölçme", "Nominal ölçme", "Ordinal ölçme"], correct: "C" },
+        { text: "Suç korkusunun anket soruları ile ölçülmesi aşağıdaki hangi ölçme türüne örnektir?", options: ["Doğrudan ölçme", "Dolaylı ölçme", "Türetilmiş ölçme", "Nominal ölçme", "Ratio ölçme"], correct: "B" },
+        { text: "Aşağıdakilerden hangisi nominal ölçme düzeyine örnektir?", options: ["Yaş", "Gelir", "Cinsiyet", "Sıcaklık", "Boy"], correct: "C" }
+    ];
+
+    // Şık harflerini eşleştirme: options[0] = A, [1]=B, [2]=C, [3]=D, [4]=E
+    const OPT_LETTERS = ["A", "B", "C", "D", "E"];
+
+    // state
+    let currentIndex = 0;            // 0-index
+    let answers = new Array(QUESTIONS.length).fill(null); // { selectedLetter, isCorrect }
+    let selectedStatus = new Array(QUESTIONS.length).fill(false); // cevap verilmiş mi (disabled kontrol)
+    let correctCountState = 0;
+    let wrongCountState = 0;
+
+    // yardımcılar
+    function updateStats() {
+        document.getElementById("correctCount").innerText = correctCountState;
+        document.getElementById("wrongCount").innerText = wrongCountState;
+        const totalAnswered = correctCountState + wrongCountState;
+        document.getElementById("answeredCount").innerText = totalAnswered + "/" + QUESTIONS.length;
+        const percent = totalAnswered === 0 ? 0 : Math.round((correctCountState / totalAnswered) * 100);
+        document.getElementById("successPercent").innerText = percent;
+        document.getElementById("correctWrongBadge").innerHTML = `✅ ${correctCountState} / ❌ ${wrongCountState}`;
+    }
+
+    function recalcFromAnswers() {
+        let corr = 0, wrong = 0;
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            if (answers[i] !== null) {
+                if (answers[i].isCorrect) corr++;
+                else wrong++;
+            }
+        }
+        correctCountState = corr;
+        wrongCountState = wrong;
+        updateStats();
+        renderJumper();
+    }
+
+    function markQuestion(index, selectedLetter) {
+        if (selectedStatus[index]) return; // zaten cevaplanmış
+        const q = QUESTIONS[index];
+        const isCorrect = (selectedLetter === q.correct);
+        const correctLetter = q.correct;
+        answers[index] = { selectedLetter, isCorrect, correctLetter };
+        selectedStatus[index] = true;
+        if (isCorrect) correctCountState++;
+        else wrongCountState++;
+        updateStats();
+        renderCurrentQuestion();  // görsel güncelle
+        renderJumper();
+    }
+
+    function renderCurrentQuestion() {
+        const q = QUESTIONS[currentIndex];
+        document.getElementById("questionText").innerHTML = `${currentIndex+1}. ${q.text}`;
+        const container = document.getElementById("optionsContainer");
+        container.innerHTML = "";
+        const isAnswered = selectedStatus[currentIndex];
+        const answerData = answers[currentIndex];
+        
+        q.options.forEach((opt, idx) => {
+            const letter = OPT_LETTERS[idx];
+            const optionDiv = document.createElement("div");
+            optionDiv.className = "option";
+            if (isAnswered) optionDiv.classList.add("disabled-opt");
+            
+            // vurgular: eğer cevaplanmışsa
+            let isThisCorrectHighlight = false;
+            let isThisWrongHighlight = false;
+            if (isAnswered && answerData) {
+                if (letter === q.correct) {
+                    isThisCorrectHighlight = true;
+                }
+                if (letter === answerData.selectedLetter && !answerData.isCorrect) {
+                    isThisWrongHighlight = true;
+                }
+            }
+            if (isThisCorrectHighlight) optionDiv.classList.add("correct-highlight");
+            if (isThisWrongHighlight) optionDiv.classList.add("wrong-highlight");
+            
+            const prefixSpan = document.createElement("span");
+            prefixSpan.className = "prefix";
+            prefixSpan.innerText = letter;
+            const textSpan = document.createElement("span");
+            textSpan.innerText = opt;
+            optionDiv.appendChild(prefixSpan);
+            optionDiv.appendChild(textSpan);
+            
+            if (!isAnswered) {
+                optionDiv.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    markQuestion(currentIndex, letter);
+                });
+            }
+            container.appendChild(optionDiv);
+        });
+        
+        // feedback mesajı (isteğe bağlı)
+        const feedbackDiv = document.getElementById("feedbackMsg");
+        if (isAnswered && answerData) {
+            if (answerData.isCorrect) {
+                feedbackDiv.innerHTML = "✅ Doğru cevap! Tebrikler.";
+                feedbackDiv.style.color = "#1f6d3b";
+            } else {
+                feedbackDiv.innerHTML = `❌ Yanlış cevap. Doğru şık: ${q.correct} - ${q.options[OPT_LETTERS.indexOf(q.correct)]}`;
+                feedbackDiv.style.color = "#b13e3e";
+            }
+        } else {
+            feedbackDiv.innerHTML = "📌 Bir şık seçerek cevabını işaretleyin.";
+            feedbackDiv.style.color = "#4a627a";
+        }
+    }
+
+    function renderJumper() {
+        const jumper = document.getElementById("jumperContainer");
+        jumper.innerHTML = "";
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const btn = document.createElement("div");
+            btn.className = "q-num";
+            if (i === currentIndex) btn.classList.add("current");
+            if (selectedStatus[i]) {
+                if (answers[i]?.isCorrect) btn.classList.add("answered-correct");
+                else btn.classList.add("answered-wrong");
+            }
+            btn.innerText = (i+1).toString();
+            btn.addEventListener("click", () => {
+                currentIndex = i;
+                renderCurrentQuestion();
+                renderJumper();
+            });
+            jumper.appendChild(btn);
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIndex + 1 < QUESTIONS.length) {
+            currentIndex++;
+            renderCurrentQuestion();
+            renderJumper();
+        } else {
+            // son soru
+            alert("Bu son soru. Önceki sorulara dönebilirsiniz.");
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex - 1 >= 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+            renderJumper();
+        } else {
+            alert("İlk sorudasınız.");
+        }
+    }
+
+    // Event listeners
+    document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+    document.getElementById("prevBtn").addEventListener("click", prevQuestion);
+    
+    // Initial render
+    recalcFromAnswers();
+    renderCurrentQuestion();
+    renderJumper();
+</script>
+</body>
+</html>
